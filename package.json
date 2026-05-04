@@ -1,0 +1,22 @@
+{
+  "name": "rhwp-viewer",
+  "version": "0.1.0",
+  "description": "Obsidian plugin for viewing HWP/HWPX files with rhwp",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "copy-assets": "node scripts/copy-assets.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "esbuild": "0.25.5",
+    "obsidian": "latest",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@rhwp/core": "^0.7.9"
+  }
+}

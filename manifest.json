@@ -1,0 +1,9 @@
+{
+  "id": "rhwp-viewer",
+  "name": "rhwp Viewer",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "View HWP and HWPX documents in Obsidian using rhwp.",
+  "author": "kalkin7",
+  "isDesktopOnly": true
+}
