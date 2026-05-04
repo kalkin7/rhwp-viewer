@@ -35,3 +35,7 @@
 ## License
 
 MIT. See `LICENSE`.
+
+## Changelog
+
+See `CHANGELOG.md` for release history.
