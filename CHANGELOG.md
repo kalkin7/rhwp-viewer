@@ -32,14 +32,6 @@ All notable changes to this project are documented in this file.
 - Upgraded `@rhwp/core` from `0.7.9` to `0.8.2`.
 - WASM initialization promise is reset on failure so a retry works after downloading the WASM file.
 
-### Fixed
-
--
-
-### Removed
-
--
-
 ## [0.1.0] - 2026-05-04
 
 ### Added
