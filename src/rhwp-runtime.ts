@@ -1,4 +1,5 @@
 import init, { HwpDocument } from "@rhwp/core";
+import { requestUrl } from "obsidian";
 import RhwpViewerPlugin from "./main";
 
 let initPromise: Promise<void> | null = null;
@@ -31,10 +32,63 @@ export async function ensureRhwpInitialized(plugin: RhwpViewerPlugin): Promise<v
       installMeasureTextWidth();
       const wasmUrl = getWasmUrl(plugin);
       await init({ module_or_path: wasmUrl });
-    })();
+    })().catch((error) => {
+      initPromise = null;
+      throw error;
+    });
   }
 
   await initPromise;
+}
+
+const GITHUB_REPO = "kalkin7/rhwp-viewer";
+const WASM_FILE_NAME = "rhwp_bg.wasm";
+
+export function getWasmPluginPath(plugin: RhwpViewerPlugin): string {
+  return `${plugin.app.vault.configDir}/plugins/${plugin.manifest.id}/${WASM_FILE_NAME}`;
+}
+
+export async function wasmExists(plugin: RhwpViewerPlugin): Promise<boolean> {
+  try {
+    return await plugin.app.vault.adapter.exists(getWasmPluginPath(plugin));
+  } catch {
+    return false;
+  }
+}
+
+export async function downloadWasmFromGitHub(plugin: RhwpViewerPlugin): Promise<string> {
+  const releaseUrl = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+  const releaseResp = await requestUrl({ url: releaseUrl });
+  if (releaseResp.status !== 200) {
+    throw new Error(`GitHub 릴리스 조회 실패 (HTTP ${releaseResp.status})`);
+  }
+
+  const release = releaseResp.json as {
+    tag_name?: string;
+    assets?: { name?: string; browser_download_url?: string }[];
+  };
+  const asset = (release.assets ?? []).find(
+    (item) => item.name === WASM_FILE_NAME
+  );
+  if (!asset?.browser_download_url) {
+    throw new Error(`릴리스에서 ${WASM_FILE_NAME} asset을 찾지 못했습니다.`);
+  }
+
+  const fileResp = await requestUrl({
+    url: asset.browser_download_url,
+  });
+  if (fileResp.status !== 200 || !fileResp.arrayBuffer) {
+    throw new Error(`WASM 다운로드 실패 (HTTP ${fileResp.status})`);
+  }
+
+  await plugin.app.vault.adapter.writeBinary(
+    getWasmPluginPath(plugin),
+    fileResp.arrayBuffer
+  );
+
+  initPromise = null;
+
+  return release.tag_name ?? "unknown";
 }
 
 export { HwpDocument };

@@ -1,6 +1,6 @@
 import { Notice } from "obsidian";
 import RhwpViewerPlugin from "../main";
-import { ensureRhwpInitialized, HwpDocument } from "../rhwp-runtime";
+import { ensureRhwpInitialized, HwpDocument, wasmExists } from "../rhwp-runtime";
 
 interface PageInfo {
   width: number;
@@ -40,7 +40,7 @@ export class CanvasViewer {
     try {
       await ensureRhwpInitialized(this.plugin);
     } catch (error) {
-      this.handleError(`WASM 초기화 실패: ${this.toErr(error)}`);
+      await this.handleWasmInitError(error);
       return;
     }
 
@@ -267,6 +267,44 @@ export class CanvasViewer {
     this.scrollContent.empty();
     this.scrollContent.createDiv({ cls: "rhwp-error", text: message });
     new Notice(message);
+  }
+
+  private async handleWasmInitError(error: unknown): Promise<void> {
+    const message = `WASM 초기화 실패: ${this.toErr(error)}`;
+    this.setStatus(message);
+    this.scrollContent.empty();
+
+    const errorBox = this.scrollContent.createDiv({ cls: "rhwp-error" });
+    errorBox.createDiv({ text: message });
+
+    const installed = await wasmExists(this.plugin);
+    if (installed) {
+      errorBox.createDiv({
+        cls: "rhwp-error-desc",
+        text: "WASM 파일은 설치되어 있지만 초기화에 실패했습니다. Obsidian을 재시작하거나 설정 창에서 다시 다운로드해보세요.",
+      });
+    } else {
+      errorBox.createDiv({
+        cls: "rhwp-error-desc",
+        text: "WASM 엔진 파일(rhwp_bg.wasm)이 없습니다. 설정 창에서 다운로드할 수 있습니다.",
+      });
+      const openBtn = errorBox.createEl("button", {
+        cls: "rhwp-button rhwp-error-action",
+        text: "설정 창 열기",
+      });
+      openBtn.addEventListener("click", () => this.openRhwpSettings());
+    }
+
+    new Notice(message);
+  }
+
+  private openRhwpSettings(): void {
+    const setting = (this.plugin.app as any).setting;
+    if (setting?.openTabById) {
+      setting.openTabById(this.plugin.manifest.id);
+    } else if (setting?.open) {
+      setting.open();
+    }
   }
 
   private cancelReRender(pageNum: number): void {

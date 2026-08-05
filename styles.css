@@ -94,3 +94,21 @@
   background: var(--background-primary-alt);
   border-radius: 8px;
 }
+
+.rhwp-error-desc {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-normal);
+}
+
+.rhwp-error-action {
+  margin-top: 10px;
+  padding: 4px 14px;
+  font-size: 13px;
+}
+
+.rhwp-wasm-status {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 0 0 8px 0;
+}

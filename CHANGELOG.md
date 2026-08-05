@@ -20,6 +20,26 @@ All notable changes to this project are documented in this file.
 
 -
 
+## [0.2.0] - 2026-08-05
+
+### Added
+
+- Settings tab section that shows whether `rhwp_bg.wasm` is installed and provides a button to download it from the GitHub release.
+- WASM initialization failure now shows guidance in the viewer, including a "설정 창 열기" button that opens the plugin settings directly.
+
+### Changed
+
+- Upgraded `@rhwp/core` from `0.7.9` to `0.8.2`.
+- WASM initialization promise is reset on failure so a retry works after downloading the WASM file.
+
+### Fixed
+
+-
+
+### Removed
+
+-
+
 ## [0.1.0] - 2026-05-04
 
 ### Added

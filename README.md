@@ -15,6 +15,7 @@
 3. Run `BRAT: Add a beta plugin`.
 4. Enter `kalkin7/rhwp-viewer`.
 5. Enable `rhwp Viewer` in Community Plugins.
+6. Open Settings → `rhwp Viewer` and click the **다운로드** button to install the `rhwp_bg.wasm` runtime. This file is not included by BRAT and is required to open documents.
 
 ## Supported Formats
 
@@ -30,7 +31,7 @@
 ## Credits
 
 - Core engine: `@rhwp/core`
-- Original project: https://github.com/hancom-io/rhwp
+- Original project: https://github.com/edwardkim/rhwp
 
 ## License
 
