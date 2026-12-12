@@ -26,7 +26,7 @@ Releases the fix for the wasm mismatch introduced by the 0.2.1 engine upgrade. I
 
 ### Fixed
 
-- The viewer now detects an installed `rhwp_bg.wasm` that does not belong to the running plugin version. `main.js` and `rhwp_bg.wasm` are a version-locked pair produced by wasm-bindgen (the generated import names change between releases), and BRAT updates only `main.js`, so upgrading from 0.2.0 left the old 0.8.2 runtime in place and the viewer failed to initialise. The settings bar now reports "버전 불일치" and the viewer offers a direct re-download instead of a generic error.
+- The viewer now detects an installed `rhwp_bg.wasm` that does not belong to the running plugin version. `main.js` and `rhwp_bg.wasm` are a version-locked pair produced by wasm-bindgen (the generated import names change between releases), and BRAT updates only `main.js`, so upgrading from 0.2.0 left the old 0.8.2 runtime in place and the viewer failed to initialise. The settings bar now reports "버전 불일치" and the viewer shows a dedicated message with a button that opens the download setting, instead of a generic error.
 - WASM downloads are validated before they touch the installed file: the byte length is checked against the GitHub asset metadata, the SHA-256 of the bundled runtime is verified, and the file is written to a temporary name and swapped in, so an empty, truncated, or tampered download keeps the working runtime.
 
 ### Changed
