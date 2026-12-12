@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import RhwpViewerPlugin from "./main";
-import { downloadWasmFromGitHub, wasmExists } from "./rhwp-runtime";
+import { downloadWasmFromGitHub, wasmState } from "./rhwp-runtime";
 
 export interface RhwpSettings {
   defaultZoom: number;
@@ -100,10 +100,22 @@ export class RhwpSettingTab extends PluginSettingTab {
   }
 
   private async refreshWasmStatus(el: HTMLElement): Promise<void> {
-    const exists = await wasmExists(this.plugin);
-    el.textContent = exists
-      ? "설치됨: 플러그인 폴더에 rhwp_bg.wasm 파일이 있습니다."
-      : "설치 안 됨: 위 버튼을 눌러 다운로드하세요.";
+    const state = await wasmState(this.plugin);
+    switch (state) {
+      case "ok":
+        el.textContent = `설치됨: rhwp_bg.wasm이 이 버전(${this.plugin.manifest.version})과 일치합니다.`;
+        break;
+      case "mismatch":
+        el.textContent =
+          "버전 불일치: 설치된 rhwp_bg.wasm이 현재 플러그인 버전과 맞지 않습니다. 위 버튼을 눌러 다시 다운로드하세요.";
+        break;
+      case "unverified":
+        el.textContent = "설치됨: rhwp_bg.wasm 파일이 있습니다(무결성 확인은 사용할 수 없음).";
+        break;
+      default:
+        el.textContent = "설치 안 됨: 위 버튼을 눌러 다운로드하세요.";
+        break;
+    }
   }
 
   private toErr(error: unknown): string {

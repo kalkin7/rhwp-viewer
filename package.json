@@ -1,6 +1,6 @@
 {
   "name": "rhwp-viewer",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Obsidian plugin for viewing HWP/HWPX files with rhwp",
   "main": "main.js",
   "type": "module",

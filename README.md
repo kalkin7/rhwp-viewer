@@ -17,6 +17,8 @@
 5. Enable `rhwp Viewer` in Community Plugins.
 6. Open Settings → `rhwp Viewer` and click the **다운로드** button to install the `rhwp_bg.wasm` runtime. This file is not included by BRAT and is required to open documents.
 
+After a plugin update, the settings bar shows `버전 불일치` if the installed runtime no longer matches the plugin; click **다운로드** again in that case. `main.js` and `rhwp_bg.wasm` are a version-locked pair and BRAT only replaces `main.js`, so a plugin update that changes the engine needs the matching runtime. Updates that keep the same engine (including 0.2.1 → 0.2.2) need nothing.
+
 ## Supported Formats
 
 - `.hwp`

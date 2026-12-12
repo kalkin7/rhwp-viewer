@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- GitHub Actions release workflow: pushing a `*.*.*` tag builds the plugin and publishes the GitHub Release with `main.js`, `manifest.json`, `styles.css`, and `rhwp_bg.wasm`. The job is guarded so a dispatch from a branch cannot publish, the tag must equal `manifest.json.version`, and build outputs are checked before upload.
+-
 
 ### Changed
 
@@ -19,6 +19,23 @@ All notable changes to this project are documented in this file.
 ### Removed
 
 -
+
+## [0.2.2] - 2026-12-12
+
+Releases the fix for the wasm mismatch introduced by the 0.2.1 engine upgrade. Installations that still hold the 0.8.2 runtime (an upgrade from 0.2.0) must download the WASM again; 0.2.1 installations already run the same runtime bytes as 0.2.2 and need no action.
+
+### Fixed
+
+- The viewer now detects an installed `rhwp_bg.wasm` that does not belong to the running plugin version. `main.js` and `rhwp_bg.wasm` are a version-locked pair produced by wasm-bindgen (the generated import names change between releases), and BRAT updates only `main.js`, so upgrading from 0.2.0 left the old 0.8.2 runtime in place and the viewer failed to initialise. The settings bar now reports "버전 불일치" and the viewer offers a direct re-download instead of a generic error.
+- WASM downloads are validated before they touch the installed file: the byte length is checked against the GitHub asset metadata, the SHA-256 of the bundled runtime is verified, and the file is written to a temporary name and swapped in, so an empty, truncated, or tampered download keeps the working runtime.
+
+### Changed
+
+- The download button now resolves the release matching the installed plugin version (`/releases/tags/<version>`) instead of `/releases/latest`, so an installation running 0.2.2 or later can no longer pull a newer, incompatible runtime. Plugins older than 0.2.2 still carry the previous `/latest` download logic.
+
+### Added
+
+- The release workflow verifies that the pushed tag still resolves to the commit that was built, immediately before publishing, so a moved tag cannot publish artifacts from a different commit.
 
 ## [0.2.1] - 2026-12-12
 

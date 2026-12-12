@@ -37,6 +37,9 @@ jobs:
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
+        with:
+          # The tag object has to be present locally for the tag-identity check.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -69,6 +72,21 @@ jobs:
           version="$(node -p "require('./manifest.json').version")"
           if [[ "$tag" != "$version" ]]; then
             echo "Tag $tag does not match manifest version $version" >&2
+            exit 1
+          fi
+
+      - name: Verify the tag still points at this commit
+        shell: bash
+        run: |
+          # --verify-tag only proves the tag exists. If it moved after the build
+          # started (or an older run is retried), publishing here would attach
+          # artifacts from a different commit to that tag.
+          git fetch --tags --force --quiet origin
+          tag_commit="$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")"
+          head_commit="$(git rev-parse HEAD)"
+          if [[ "$tag_commit" != "$head_commit" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} resolves to $tag_commit," >&2
+            echo "but this build is $head_commit" >&2
             exit 1
           fi
 
