@@ -20,6 +20,18 @@ All notable changes to this project are documented in this file.
 
 -
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+
+- Upgraded `@rhwp/core` from `0.8.2` to `0.9.2` (upstream rhwp v0.9.2). The JS API used by the viewer (`init`, `HwpDocument`, `getDocumentInfo`, `getPageInfo`, `setClipEnabled`, `renderPageToCanvas`) is unchanged, so the upgrade is drop-in.
+- Bundled `rhwp_bg.wasm` is now the 0.9.2 runtime. It grows from ~7.2 MB to ~29.2 MB because 0.9.x includes the PDF-import runtime; download time and first WASM initialization on slower machines get correspondingly longer.
+
+### Fixed
+
+- Nested-table layout, page-split, header/footer, and font substitution rendering improvements inherited from upstream 0.8.3 through 0.9.2.
+- Document opening is more robust: upstream added stricter input limits and decompression-bomb guards.
+
 ## [0.2.0] - 2026-08-05
 
 ### Added
