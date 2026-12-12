@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
--
+- GitHub Actions release workflow: pushing a `*.*.*` tag builds the plugin and publishes the GitHub Release with `main.js`, `manifest.json`, `styles.css`, and `rhwp_bg.wasm`. The job is guarded so a dispatch from a branch cannot publish, the tag must equal `manifest.json.version`, and build outputs are checked before upload.
 
 ### Changed
 

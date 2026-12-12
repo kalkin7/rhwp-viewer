@@ -1,0 +1,83 @@
+name: Release
+
+# A tag push runs this workflow from the workflow definition at the pushed tag.
+# `workflow_dispatch` requires the workflow on the default branch, but executes
+# the workflow definition at the selected ref.
+#
+# The tag must exactly match manifest.json.version
+# (for example, 0.2.1; no leading v).
+#
+# Release flow:
+#   npm version <version> --no-git-tag-version
+#   update manifest.json and versions.json to the same version
+#   npm run build
+#   git add ...
+#   git commit -m "Release <version>"
+#   git tag <version>
+#   git push origin main
+#   git push origin refs/tags/<version>:refs/tags/<version>
+#
+# Push the single release tag, never `--tags`: a published tag must not move.
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Only a tag ref may publish. A dispatch from a branch skips instead of
+    # releasing an unreviewed HEAD.
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # `npm run build` typechecks (tsc --noEmit), bundles main.js, and copies
+      # rhwp_bg.wasm out of @rhwp/core.
+      - name: Build plugin
+        run: npm run build
+
+      - name: Verify build outputs
+        shell: bash
+        run: |
+          for f in main.js manifest.json styles.css rhwp_bg.wasm; do
+            if [[ ! -s "$f" ]]; then
+              echo "missing or empty build output: $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Verify tag and manifest version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="$(node -p "require('./manifest.json').version")"
+          if [[ "$tag" != "$version" ]]; then
+            echo "Tag $tag does not match manifest version $version" >&2
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            main.js manifest.json styles.css rhwp_bg.wasm
